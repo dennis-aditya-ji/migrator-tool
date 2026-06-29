@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lovable Migrator</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3248;--border-strong:#3d4263;
+  --text:#e8eaf6;--text-muted:#8b90b0;--text-dim:#555a7a;
+  --accent:#6c7fff;--accent-hover:#5a6fff;--accent-bg:rgba(108,127,255,0.12);--accent-border:rgba(108,127,255,0.35);
+  --danger:#ff6b6b;--danger-bg:rgba(255,107,107,0.12);--danger-border:rgba(255,107,107,0.3);
+  --warning:#ffc94d;--warning-bg:rgba(255,201,77,0.1);--warning-border:rgba(255,201,77,0.3);
+  --success:#4ade80;--success-bg:rgba(74,222,128,0.1);--success-border:rgba(74,222,128,0.3);
+  --radius:8px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;min-height:100vh;padding:2rem 1rem}
+.container{max-width:700px;margin:0 auto}
+header{text-align:center;margin-bottom:2.5rem}
+header h1{font-size:1.6rem;font-weight:600;letter-spacing:-0.02em;margin-bottom:0.4rem}
+header h1 span{color:var(--accent)}
+header p{color:var(--text-muted);font-size:14px}
+.drop-zone{border:1.5px dashed var(--border-strong);border-radius:16px;padding:2.5rem 1rem;text-align:center;cursor:pointer;transition:all 0.15s;background:var(--surface);margin-bottom:1rem}
+.drop-zone:hover,.drop-zone.over{background:var(--accent-bg);border-color:var(--accent-border)}
+.drop-zone i{font-size:36px;color:var(--text-dim);display:block;margin-bottom:0.75rem}
+.drop-zone strong{font-size:15px;display:block;margin-bottom:0.3rem}
+.drop-zone p{color:var(--text-muted);font-size:13px}
+.progress{height:3px;background:var(--surface2);border-radius:2px;margin-bottom:0.5rem;overflow:hidden;display:none}
+.progress-bar{height:100%;background:var(--accent);width:0%;transition:width 0.25s}
+.status{font-size:13px;color:var(--text-muted);min-height:20px;margin-bottom:1rem}
+.status.ok{color:var(--success)}
+.status.err{color:var(--danger)}
+.findings{background:var(--warning-bg);border:0.5px solid var(--warning-border);border-radius:var(--radius);padding:0.75rem 1rem;font-size:13px;color:var(--warning);margin-bottom:1rem}
+.findings strong{display:block;margin-bottom:4px}
+.findings ul{padding-left:1.2rem}
+.findings li{margin:2px 0}
+.summary-row{display:flex;gap:10px;margin-bottom:1.5rem}
+.metric{flex:1;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:0.8rem;text-align:center}
+.metric-val{font-size:24px;font-weight:600;color:var(--accent)}
+.metric-lbl{font-size:11px;color:var(--text-muted);margin-top:2px}
+.section{margin-bottom:1.25rem}
+.section-title{font-size:11px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.6rem}
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;overflow:hidden}
+.check-row{display:flex;align-items:flex-start;gap:12px;padding:0.7rem 1rem;border-bottom:0.5px solid var(--border);transition:background 0.1s}
+.check-row:last-child{border-bottom:none}
+.check-row:hover{background:var(--surface2)}
+.check-row.disabled{opacity:0.35;pointer-events:none}
+.check-row input[type=checkbox]{width:16px;height:16px;margin-top:2px;flex-shrink:0;accent-color:var(--accent);cursor:pointer}
+.check-label{flex:1}
+.check-label strong{font-size:14px;font-weight:500;display:block}
+.check-label span{font-size:12px;color:var(--text-muted)}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:4px;margin-left:6px;font-weight:600;vertical-align:middle}
+.badge-danger{background:var(--danger-bg);color:var(--danger);border:0.5px solid var(--danger-border)}
+.badge-warning{background:var(--warning-bg);color:var(--warning);border:0.5px solid var(--warning-border)}
+.badge-success{background:var(--success-bg);color:var(--success);border:0.5px solid var(--success-border)}
+.field-row{display:flex;align-items:center;gap:10px;padding:0.65rem 1rem;border-bottom:0.5px solid var(--border)}
+.field-row:last-child{border-bottom:none}
+.field-row label{font-size:13px;color:var(--text-muted);min-width:150px;flex-shrink:0}
+.field-row input{flex:1;font-size:13px;padding:6px 10px;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:var(--surface2);color:var(--text);outline:none;transition:border-color 0.15s}
+.field-row input:focus{border-color:var(--accent)}
+.field-row input::placeholder{color:var(--text-dim)}
+.actions{display:flex;gap:10px;align-items:center;margin-top:1.5rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:transparent;color:var(--text);font-size:14px;cursor:pointer;transition:all 0.15s;font-family:inherit}
+.btn:hover{background:var(--surface2);border-color:var(--accent-border)}
+.btn-primary{background:var(--accent);color:#fff;border-color:transparent;font-weight:500}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.process-status{font-size:13px;color:var(--text-muted);margin-top:0.6rem;min-height:18px}
+.process-status.ok{color:var(--success)}
+.process-status.err{color:var(--danger)}
+.hidden{display:none}
+input[type=file]{display:none}
+
+
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Lovable <span>Migrator</span></h1>
+    <p>Upload ZIP proyek Lovable → bersihkan otomatis → siap upload ke GitHub + Cloudflare Pages</p>
+  </header>
+
+  <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+    <i class="ti ti-file-zip"></i>
+    <strong>Upload ZIP proyek Lovable</strong>
+    <p>Klik di sini atau drag & drop file ZIP</p>
+  </div>
+  <input type="file" id="file-input" accept=".zip">
+
+  <div class="progress"><div class="progress-bar" id="prog"></div></div>
+  <div class="status" id="status"></div>
+  <div id="findings-box" class="hidden"></div>
+
+  <div id="main-panel" class="hidden">
+    <div class="summary-row" id="summary-row"></div>
+
+    <div class="section">
+      <div class="section-title">Domain tujuan</div>
+      <div class="card">
+        <div class="field-row">
+          <label>Domain Cloudflare Pages</label>
+          <input type="text" id="cf-domain" placeholder="nama-project.pages.dev">
+        </div>
+        <div class="field-row">
+          <label>Domain custom (opsional)</label>
+          <input type="text" id="custom-domain" placeholder="namadomain.my.id">
+        </div>
+        <div class="field-row">
+          <label>Nama project</label>
+          <input type="text" id="project-name" placeholder="nama-project">
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Yang akan dibersihkan</div>
+      <div class="card">
+        <div class="check-row" id="row-url">
+          <input type="checkbox" id="c-url" checked>
+          <div class="check-label">
+            <strong>URL Lovable <span class="badge badge-danger">Wajib</span></strong>
+            <span id="c-url-desc">Ganti semua URL lovable.app dengan domain baru</span>
+          </div>
+        </div>
+        <div class="check-row" id="row-sw">
+          <input type="checkbox" id="c-sw" checked>
+          <div class="check-label">
+            <strong>Service worker Lovable <span class="badge badge-warning">Disarankan</span></strong>
+            <span>Hapus pengecekan host khusus lovable di register-sw.ts</span>
+          </div>
+        </div>
+        <div class="check-row" id="row-wrangler">
+          <input type="checkbox" id="c-wrangler" checked>
+          <div class="check-label">
+            <strong>Nama project wrangler <span class="badge badge-warning">Disarankan</span></strong>
+            <span>Update wrangler.jsonc dengan nama project baru</span>
+          </div>
+        </div>
+        <div class="check-row" id="row-lovable-dir">
+          <input type="checkbox" id="c-lovable-dir">
+          <div class="check-label">
+            <strong>Folder .lovable/ <span class="badge badge-success">Opsional</span></strong>
+            <span>Hapus folder metadata internal Lovable</span>
+          </div>
+        </div>
+        <div class="check-row" id="row-guide">
+          <input type="checkbox" id="c-guide">
+          <div class="check-label">
+            <strong>File *_GUIDE.md <span class="badge badge-success">Opsional</span></strong>
+            <span>Hapus file panduan internal Lovable</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Tambahan</div>
+      <div class="card">
+        <div class="check-row">
+          <input type="checkbox" id="c-readme" checked>
+          <div class="check-label">
+            <strong>Buat README.md <span class="badge badge-success">Opsional</span></strong>
+            <span>Tambahkan README dengan info project dan cara deploy</span>
+          </div>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="c-gitignore" checked>
+          <div class="check-label">
+            <strong>Update .gitignore <span class="badge badge-success">Opsional</span></strong>
+            <span>Pastikan node_modules, dist, .env tidak ikut ke GitHub</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="process-btn" onclick="processZip()">
+        <i class="ti ti-wand"></i> Proses & Download ZIP bersih
+      </button>
+      <button class="btn" onclick="resetTool()">
+        <i class="ti ti-refresh"></i> Reset / ZIP lain
+      </button>
+    </div>
+    <div class="process-status" id="process-status"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+let loadedZip = null, originalFiles = {}, detectedDomain = '', detectedProjectName = '';
+
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('over'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+function setStatus(msg, type='') {
+  const el = document.getElementById('status');
+  el.textContent = msg; el.className = 'status' + (type ? ' '+type : '');
+}
+function setProgress(pct) {
+  const p = document.querySelector('.progress');
+  p.style.display = 'block';
+  document.getElementById('prog').style.width = pct + '%';
+  if (pct >= 100) setTimeout(() => p.style.display = 'none', 600);
+}
+
+async function handleFile(file) {
+  if (!file || !file.name.endsWith('.zip')) { setStatus('File harus berformat .zip', 'err'); return; }
+  setStatus('Membaca ZIP...'); setProgress(20);
+  try {
+    const zip = await JSZip.loadAsync(file);
+    setProgress(60);
+    loadedZip = zip; originalFiles = {};
+    const textExts = /\.(ts|tsx|js|jsx|json|jsonc|css|html|md|txt|svg)$/i;
+    const tasks = [];
+    zip.forEach((path, f) => {
+      if (!f.dir) {
+        const isText = textExts.test(path) || /\.(gitignore|prettierrc|prettierignore|env)$/.test(path) || path.endsWith('.gitignore') || path.endsWith('.prettierrc');
+        tasks.push(isText
+          ? f.async('string').then(c => { originalFiles[path] = { content: c, binary: false }; })
+          : f.async('uint8array').then(c => { originalFiles[path] = { content: c, binary: true }; })
+        );
+      }
+    });
+    await Promise.all(tasks); setProgress(100);
+    analyzeFiles();
+  } catch(e) { setStatus('Gagal membaca ZIP: ' + e.message, 'err'); }
+}
+
+function analyzeFiles() {
+  let urlCount = 0;
+  detectedDomain = '';
+
+  for (const [, f] of Object.entries(originalFiles)) {
+    if (f.binary) continue;
+    const matches = f.content.match(/https?:\/\/[a-z0-9-]+\.lovable\.app/g);
+    if (matches) {
+      urlCount += matches.length;
+      if (!detectedDomain) detectedDomain = matches[0].replace(/https?:\/\//, '');
+    }
+  }
+
+  const hasSW = Object.keys(originalFiles).some(p => p.includes('register-sw'));
+  const hasWrangler = Object.keys(originalFiles).some(p => p.endsWith('wrangler.jsonc'));
+  const hasLovableDir = Object.keys(originalFiles).some(p => /(?:^|\/)\.lovable\//.test(p));
+  const hasGuide = Object.keys(originalFiles).some(p => /[A-Z_]+GUIDE\.md$/.test(p));
+
+  if (!hasSW) document.getElementById('row-sw').classList.add('disabled');
+  if (!hasWrangler) document.getElementById('row-wrangler').classList.add('disabled');
+  if (!hasLovableDir) document.getElementById('row-lovable-dir').classList.add('disabled');
+  if (!hasGuide) document.getElementById('row-guide').classList.add('disabled');
+
+  if (detectedDomain) {
+    const suggested = detectedDomain.replace('.lovable.app', '.pages.dev');
+    document.getElementById('cf-domain').value = suggested;
+    document.getElementById('c-url-desc').textContent = 'Ganti semua URL ' + detectedDomain + ' dengan domain baru';
+    const projName = detectedDomain.replace('.lovable.app', '');
+    document.getElementById('project-name').value = projName;
+    detectedProjectName = projName;
+  }
+
+  const findings = [];
+  if (urlCount > 0) findings.push(urlCount + ' URL lovable.app di kode');
+  if (hasSW) findings.push('register-sw.ts dengan host check Lovable');
+  if (hasWrangler) findings.push('wrangler.jsonc dengan nama project lama');
+  if (hasLovableDir) findings.push('Folder .lovable/ (metadata internal)');
+  if (hasGuide) findings.push('File *_GUIDE.md internal');
+
+  const totalFiles = Object.keys(originalFiles).length;
+  document.getElementById('summary-row').innerHTML = `
+    <div class="metric"><div class="metric-val">${totalFiles}</div><div class="metric-lbl">Total file</div></div>
+    <div class="metric"><div class="metric-val">${urlCount}</div><div class="metric-lbl">URL Lovable</div></div>
+    <div class="metric"><div class="metric-val">${findings.length}</div><div class="metric-lbl">Perlu dibersihkan</div></div>
+  `;
+
+  const fb = document.getElementById('findings-box');
+  if (findings.length > 0) {
+    fb.innerHTML = `<div class="findings"><strong><i class="ti ti-alert-triangle" style="font-size:13px;margin-right:4px"></i>Ditemukan ${findings.length} hal:</strong><ul>${findings.map(f => `<li>${f}</li>`).join('')}</ul></div>`;
+    fb.classList.remove('hidden');
+  }
+
+  document.getElementById('main-panel').classList.remove('hidden');
+  setStatus('ZIP berhasil dianalisis — atur opsi lalu klik proses.', 'ok');
+}
+
+async function processZip() {
+  const cfDomain = document.getElementById('cf-domain').value.trim();
+  if (!cfDomain) { document.getElementById('process-status').textContent = 'Isi domain Cloudflare Pages dulu!'; return; }
+
+  const btn = document.getElementById('process-btn');
+  btn.disabled = true;
+  const ps = document.getElementById('process-status');
+  ps.textContent = 'Memproses file...'; ps.className = 'process-status';
+
+  const opts = {
+    cleanUrl: document.getElementById('c-url').checked,
+    cleanSW: document.getElementById('c-sw').checked,
+    cleanWrangler: document.getElementById('c-wrangler').checked,
+    removeLovableDir: document.getElementById('c-lovable-dir').checked,
+    removeGuide: document.getElementById('c-guide').checked,
+    addReadme: document.getElementById('c-readme').checked,
+    updateGitignore: document.getElementById('c-gitignore').checked,
+  };
+
+  const newCFUrl = 'https://' + cfDomain;
+  const customDomain = document.getElementById('custom-domain').value.trim();
+  const projectName = document.getElementById('project-name').value.trim() || detectedProjectName || 'my-project';
+  const primaryUrl = customDomain ? 'https://' + customDomain : newCFUrl;
+  const oldUrl = detectedDomain ? 'https://' + detectedDomain : null;
+
+  const newZip = new JSZip();
+  let count = 0;
+
+  for (const [path, f] of Object.entries(originalFiles)) {
+    let skip = false;
+    if (opts.removeLovableDir && /(?:^|\/)\.lovable\//.test(path)) skip = true;
+    if (opts.removeGuide && /[A-Z_]+GUIDE\.md$/.test(path)) skip = true;
+    if (skip) continue;
+
+    if (!f.binary) {
+      let c = f.content;
+      if (opts.cleanUrl && oldUrl) {
+        c = c.split('https://' + detectedDomain).join(primaryUrl);
+      }
+      if (opts.cleanSW && (path.endsWith('register-sw.ts') || path.endsWith('register-sw.js'))) {
+        c = `export function registerServiceWorker() {
+  if (typeof window === "undefined") return;
+  if (!("serviceWorker" in navigator)) return;
+  const inIframe = (() => { try { return window.self !== window.top; } catch { return true; } })();
+  const isDevHost = ["localhost","127.0.0.1"].includes(window.location.hostname);
+  if (inIframe || isDevHost) {
+    navigator.serviceWorker.getRegistrations().then(r => r.forEach(s => s.unregister()));
+    return;
+  }
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}\n`;
+      }
+      if (opts.cleanWrangler && path.endsWith('wrangler.jsonc')) {
+        c = c.replace(/"name"\s*:\s*"[^"]*"/, `"name": "${projectName}"`);
+      }
+      if (opts.updateGitignore && (path === '.gitignore' || path.endsWith('/.gitignore'))) {
+        const adds = ['dist/', '.wrangler/', '.env', '.env.local', '.env.production', 'node_modules/'];
+        for (const line of adds) {
+          if (!c.includes(line)) c += '\n' + line;
+        }
+      }
+      newZip.file(path, c);
+    } else {
+      newZip.file(path, f.content);
+    }
+    count++;
+  }
+
+  if (opts.addReadme) {
+    newZip.file('README.md', `# ${projectName}\n\nDibangun dengan React + TanStack. Di-deploy di Cloudflare Pages.\n\n## URL\n\n- ${primaryUrl}${customDomain ? '\n- Cloudflare: ' + newCFUrl : ''}\n\n## Development lokal\n\n\`\`\`bash\nnpm install\nnpm run dev\n\`\`\`\n\n## Build & Deploy\n\n\`\`\`bash\nnpm run build\n\`\`\`\n\nDeploy otomatis via Cloudflare Pages setiap push ke branch \`main\`.\n`);
+  }
+
+  try {
+    const blob = await newZip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: projectName + '-clean.zip' });
+    a.click(); URL.revokeObjectURL(a.href);
+    ps.textContent = '✓ ' + count + ' file diproses. ZIP bersih berhasil di-download!';
+    ps.className = 'process-status ok';
+  } catch(e) {
+    ps.textContent = 'Gagal: ' + e.message; ps.className = 'process-status err';
+  }
+  btn.disabled = false;
+}
+
+function resetTool() {
+  loadedZip = null; originalFiles = {}; detectedDomain = ''; detectedProjectName = '';
+  fileInput.value = '';
+  document.getElementById('main-panel').classList.add('hidden');
+  document.getElementById('findings-box').classList.add('hidden');
+  document.getElementById('findings-box').innerHTML = '';
+  document.getElementById('status').textContent = '';
+  document.getElementById('process-status').textContent = '';
+  document.querySelector('.progress').style.display = 'none';
+  ['row-sw','row-wrangler','row-lovable-dir','row-guide'].forEach(id => document.getElementById(id).classList.remove('disabled'));
+  ['c-url','c-sw','c-wrangler','c-readme','c-gitignore'].forEach(id => document.getElementById(id).checked = true);
+  ['c-lovable-dir','c-guide'].forEach(id => document.getElementById(id).checked = false);
+}
+</script>
+</body>
+</html>
